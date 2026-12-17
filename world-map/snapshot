@@ -1,0 +1,629 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mapped Road, Alley, Bridge &amp; Pathway Inventory</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght,ROND,wdth@1..1000,0..100,25..151&family=Google+Sans+Code:ital,wght@0,300..700;1,300..700&display=swap" rel="stylesheet">
+<style>
+:root {
+ color-scheme: light dark;
+ --ff-sans: "Google Sans Flex", "Google Sans", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+ --ff-mono: "Google Sans Code", "Google Sans Mono", ui-monospace, SFMono-Regular, monospace;
+ --sp-xs: 4px; --sp-s: 8px; --sp-m: 12px; --sp-l: 16px; --sp-xl: 20px; --sp-2xl: 24px;
+ --r-sm: 12px; --r-sub: 16px; --r-well: 20px; --r-l: 24px; --r-card: 40px; --r-pill: 9999px;
+ --ease: cubic-bezier(0.2, 0, 0, 1);
+ --surface: #faf9f9;
+ --surface-bright: #ffffff;
+ --surface-dim: #f2f0f0;
+ --surface-high: #e6e6e6;
+ --on-surface: #000000;
+ --on-surface-variant: rgba(0, 0, 0, 0.55);
+ --on-surface-low: rgba(0, 0, 0, 0.08);
+ --stroke: rgba(0, 0, 0, 0.12);
+ --accent: #3186ff;     --accent-bg: #f0f5fa;
+ --positive: #008052;   --positive-bg: #eef6f0;
+ --warning: #7a5200;    --warning-bg: #f8f5ec;
+ --error: #c52824;      --error-bg: #faf1f1;
+ --data-1: #000000; --data-2: #6a64fd; --data-3: #3186ff; --data-4: #00bba4; --data-5: #9ce337;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+ color-scheme: dark; --surface: #0f0f0f; --surface-bright: #1f1f1f; --surface-dim: #171717; --surface-high: #2a2a2a;
+ --on-surface: #e6e6e6; --on-surface-variant: rgba(255,255,255,0.58); --on-surface-low: rgba(255,255,255,0.12); --stroke: rgba(255,255,255,0.14);
+ --accent: #9dd2ff; --accent-bg: #18202c; --positive: #0ebc5f; --positive-bg: #15241c; --warning: #d9b566; --warning-bg: #221f18; --error: #ff6b66; --error-bg: #29191a;
+ --data-1: #e0e0e0; --data-2: #8b87ff; --data-3: #5ea1ff; --data-4: #2dd4bf; --data-5: #b2f058;
+} }
+[data-theme="dark"] {
+ color-scheme: dark; --surface: #0f0f0f; --surface-bright: #1f1f1f; --surface-dim: #171717; --surface-high: #2a2a2a;
+ --on-surface: #e6e6e6; --on-surface-variant: rgba(255,255,255,0.58); --on-surface-low: rgba(255,255,255,0.12); --stroke: rgba(255,255,255,0.14);
+ --accent: #9dd2ff; --accent-bg: #18202c; --positive: #0ebc5f; --positive-bg: #15241c; --warning: #d9b566; --warning-bg: #221f18; --error: #ff6b66; --error-bg: #29191a;
+ --data-1: #e0e0e0; --data-2: #8b87ff; --data-3: #5ea1ff; --data-4: #2dd4bf; --data-5: #b2f058;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { max-width: 100%; overflow-x: clip; }
+figure { margin: 0; }
+body {
+ margin: 0; background: var(--surface); color: var(--on-surface);
+ font: 400 17px/24px var(--ff-sans); -webkit-font-smoothing: antialiased;
+}
+main.lumi-root {
+ --page-px: 16px;
+ width: 100%; max-width: 680px; margin-inline: auto; padding: 64px var(--page-px) 48px;
+ display: flex; flex-direction: column; align-items: stretch; gap: var(--sp-2xl);
+ container-type: inline-size; container-name: lumi;
+}
+@media (min-width: 560px) {
+ main.lumi-root { --page-px: 24px; padding: 72px var(--page-px) 56px; }
+}
+main.lumi-root > section { width: 100%; }
+main.lumi-root > :not(.pan-container), .lumi-card > *, .item > * { min-width: 0; max-width: 100%; }
+h1 { font-size: 28px; line-height: 36px; font-weight: 350; font-variation-settings: "wght" 350, "ROND" 20; margin: 0 0 8px; text-wrap: balance; }
+.intro { font-size: 16px; line-height: 23px; color: var(--on-surface-variant); margin: 0; }
+h2 { font-size: 22px; line-height: 28px; font-weight: 380; font-variation-settings: "wght" 380, "ROND" 20; margin: 0 0 12px; text-wrap: balance; }
+h3 { font-size: 17px; line-height: 24px; font-weight: 470; margin: 0 0 4px; }
+p, ul, ol { margin: 0 0 12px; }
+p:last-child, ul:last-child, ol:last-child { margin-bottom: 0; }
+li { margin: 0 0 6px; }
+strong, b, .emph { font-weight: 540; font-variation-settings: "wght" 540; }
+code { font-family: var(--ff-mono); font-size: 14px; background: var(--surface-dim); padding: 1px 5px; border-radius: 6px; }
+.tnum { font-variant-numeric: tabular-nums; }
+a {
+ color: inherit;
+ text-decoration-line: underline;
+ text-decoration-style: dotted;
+ text-decoration-color: currentColor;
+ text-decoration-thickness: 0.08em;
+ text-decoration-skip-ink: none;
+ text-underline-offset: 0.23em;
+}
+summary:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.lumi-card {
+ width: 100%; margin: 0;
+ background: var(--surface-bright); border-radius: var(--r-card); padding: var(--sp-2xl);
+ display: flex; flex-direction: column; gap: var(--sp-xl);
+}
+@container lumi (max-width: 420px) {
+ .lumi-card { border-radius: 28px; padding: 20px 16px; gap: 16px; }
+}
+.item-stack { width: 100%; margin: 0; display: flex; flex-direction: column; gap: 12px; }
+.item {
+ width: 100%; margin: 0;
+ background: var(--surface-bright); border-radius: var(--r-l); padding: 18px 20px;
+ display: flex; flex-direction: column; gap: 6px;
+}
+.item > .tag:first-child { margin-inline-start: -10px; margin-bottom: 4px; }
+.item h3 { font-size: 20px; line-height: 26px; font-weight: 380; font-variation-settings: "wght" 380, "ROND" 20; margin: 0; }
+.meta { font-size: 13px; line-height: 18px; color: var(--on-surface-variant); margin-top: 2px; }
+.callout {
+ width: 100%; margin: 0;
+ background: var(--surface-dim); border-radius: var(--r-well); padding: 14px 16px;
+ font-size: 14px; line-height: 20px; display: flex; flex-direction: column; gap: 4px;
+}
+.callout--warn { background: var(--warning-bg); }
+.callout--warn .callout-title { color: var(--warning); }
+.callout--info { background: var(--accent-bg); }
+.callout--info .callout-title { color: var(--on-surface); }
+.callout-title { font-size: 14px; line-height: 20px; font-weight: 540; }
+.facts { width: 100%; margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.facts:has(> :nth-child(4):last-child) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@container lumi (max-width: 520px) {
+ .facts:has(> :nth-child(4):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.fact { background: var(--surface-bright); border-radius: var(--r-l); padding: 14px 16px; min-width: 0; overflow-wrap: anywhere; }
+.fact b { display: block; font-size: 24px; line-height: 30px; font-weight: 340; font-variation-settings: "wght" 340, "ROND" 100; font-variant-numeric: tabular-nums; }
+.fact span { font-size: 13px; line-height: 17px; color: var(--on-surface-variant); }
+@container lumi (max-width: 420px) {
+ .fact { border-radius: 18px; padding: 12px 14px; }
+ .fact b { font-size: 20px; line-height: 26px; }
+}
+.h2h-entities { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: 12px; }
+.h2h-side { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; }
+.h2h-name { font-size: 20px; line-height: 26px; font-weight: 380; font-variation-settings: "wght" 380, "ROND" 20; }
+.h2h-sub { font-size: 13px; line-height: 17px; color: var(--on-surface-variant); }
+.h2h-rows { display: flex; flex-direction: column; }
+.h2h-row { display: flex; flex-direction: column; gap: 6px; padding: 12px 0; border-top: 1px solid var(--on-surface-low); }
+.h2h-label { font-size: 13px; line-height: 17px; color: var(--on-surface-variant); }
+.h2h-values { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+.h2h-col { display: flex; flex-direction: column; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.h2h-val { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; line-height: 19px; }
+.win-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; background: var(--positive); }
+.dual { width: 100%; margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@container lumi (max-width: 420px) { .dual { grid-template-columns: 1fr; } }
+.dual > div { background: var(--surface-bright); border-radius: var(--r-l); padding: 16px 18px; min-width: 0; overflow-wrap: anywhere; }
+.dual > div > .tag:first-child { margin-inline-start: -10px; margin-bottom: 8px; }
+.tag {
+ display: inline-flex; align-items: center; gap: 4px; width: fit-content;
+ font-size: 13px; line-height: 17px; font-weight: 540;
+ padding: 2px 10px; border-radius: var(--r-pill); background: var(--surface-dim); color: var(--on-surface);
+}
+.tag--pos { background: var(--positive-bg); color: var(--positive); }
+.tag--warn { background: var(--warning-bg); color: var(--warning); }
+.tag--err { background: var(--error-bg); color: var(--error); }
+.pan-container {
+ overflow-x: auto; -webkit-overflow-scrolling: touch;
+ margin-inline-start: 0; margin-inline-end: calc(-1 * var(--page-px));
+ width: calc(100% + var(--page-px)); max-width: calc(100% + var(--page-px));
+}
+table { border-collapse: collapse; width: 100%; font-size: 14px; line-height: 20px; }
+th, td { text-align: left; padding: 10px 12px; vertical-align: top; }
+th:first-child, td:first-child { padding-inline-start: 0; }
+th:last-child, td:last-child { padding-inline-end: var(--page-px); }
+th { font-size: 13px; font-weight: 540; color: var(--on-surface-variant); border-bottom: 1px solid var(--stroke); }
+td { border-top: 1px solid var(--on-surface-low); }
+tbody tr:first-child td { border-top: 0; }
+td:first-child { font-weight: 540; }
+td.num { white-space: nowrap; font-variant-numeric: tabular-nums; }
+@container lumi (max-width: 460px) {
+ th:first-child, td:first-child { position: sticky; inset-inline-start: 0; background: var(--surface); }
+}
+.check { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; }
+.check li { display: flex; align-items: flex-start; gap: 10px; padding: 10px 0; margin: 0; }
+.check li + li { border-top: 1px solid var(--on-surface-low); }
+.check-box {
+ width: 18px; height: 18px; margin-top: 2px; border-radius: 50%; flex-shrink: 0;
+ border: 1.5px solid var(--stroke);
+}
+.check-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.check-title { font-size: 15px; line-height: 20px; font-weight: 540; }
+.check-sub { font-size: 13px; line-height: 18px; color: var(--on-surface-variant); }
+details.lumi-fold { border-top: 1px solid var(--on-surface-low); }
+details.lumi-fold:first-child { border-top: 0; }
+details.lumi-fold > summary {
+ list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+ gap: 8px; min-height: 44px; padding: 8px 0; font-size: 15px; font-weight: 540;
+}
+details.lumi-fold > summary::-webkit-details-marker { display: none; }
+details.lumi-fold .chev { color: var(--on-surface-variant); transition: transform 150ms var(--ease); flex-shrink: 0; }
+details.lumi-fold[open] > summary .chev { transform: rotate(180deg); }
+.fold-body { padding: 4px 0 12px; font-size: 14px; line-height: 20px; color: var(--on-surface); }
+.row-list { list-style: none; padding: 0; margin: 0; }
+.row-list li {
+ display: flex; justify-content: space-between; align-items: baseline; gap: 10px;
+ padding: 7px 0; margin: 0; border-top: 1px solid var(--on-surface-low); font-size: 14px; line-height: 19px;
+}
+.row-list li:first-child { border-top: 0; padding-top: 2px; }
+.row-list .r-meta { font-size: 13px; color: var(--on-surface-variant); text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.row-list .r-no { color: var(--warning); font-weight: 540; }
+.row-list .r-yes { color: var(--positive); font-weight: 540; }
+.sources { padding-left: 20px; font-size: 13px; line-height: 19px; color: var(--on-surface-variant); }
+.sources li { margin-bottom: 4px; }
+</style>
+</head>
+<body>
+<main class="lumi-root">
+
+<header>
+ <h1>Mapped road, alley, bridge, and pathway inventory</h1>
+ <p class="intro">Static audit of every road dataset across My notebook, GTA56.jpg, and vehicles.ts with conflicting snapshots kept strictly separate.</p>
+</header>
+
+<section aria-label="Headline counts">
+ <div class="facts">
+  <div class="fact"><b class="tnum">241/242</b><span>Atlanta 1017 (evening paste)</span></div>
+  <div class="fact"><b class="tnum">25/28</b><span>Chicago 312 (20:01Z file)</span></div>
+  <div class="fact"><b class="tnum">25/28</b><span>Mount 770 (20:01Z file)</span></div>
+  <div class="fact"><b class="tnum">0 roads</b><span>vehicles.ts (2-line stub)</span></div>
+ </div>
+</section>
+
+<section aria-label="vehicles.ts check">
+ <div class="callout callout--info">
+  <div class="callout-title">vehicles.ts contains no map or road data</div>
+  <div>Inspected on disk (102 bytes, 2 lines): only <code>// TODO(port): 38-vehicle catalogue + handling from shared/game-data.</code> and <code>export const STARTER = "panto";</code>. No roads, streets, alleys, bridges, hubs, or coordinates appear in this file.</div>
+ </div>
+</section>
+
+<section>
+ <h2>Named bridges and major corridors</h2>
+ <div class="pan-container">
+  <table>
+   <thead>
+    <tr><th>Bridge</th><th>City / source</th><th>Distance / span</th><th>Status</th></tr>
+   </thead>
+   <tbody>
+    <tr>
+     <td>Grant Park Bridge</td>
+     <td>Atlanta 1017</td>
+     <td class="num">1,260m best / 1,451m total · 7 drives</td>
+     <td>Verified (20:01Z &amp; evening)</td>
+    </tr>
+    <tr>
+     <td>Peachtree Skyway Bridge</td>
+     <td>Atlanta 1017</td>
+     <td class="num">13m best / 18m total · 2 drives (20:01Z)</td>
+     <td>Unverified at 20:01Z; Verified 2/2 in evening paste</td>
+    </tr>
+    <tr>
+     <td>Great Lakes Bridge</td>
+     <td>Chicago 312</td>
+     <td class="num">2,778m best / 2,933m total · 4 drives</td>
+     <td>Verified (20:01Z)</td>
+    </tr>
+    <tr>
+     <td>Channel Bridge (<code>1017-A11</code>)</td>
+     <td>Atlanta 1017 (<code>ISLAND_STREETS</code>)</td>
+     <td class="num">2D pts (-4360,-7080) to (-3640,-6980)</td>
+     <td>No <code>z</code> elevation recorded</td>
+    </tr>
+    <tr>
+     <td>The Island Bridge</td>
+     <td>FiveM bridge manifest</td>
+     <td class="num">3,885m · deck z=40 · 2 rows · 790 pcs</td>
+     <td><code>toVerified: false</code> at (-1600,-3300,6)</td>
+    </tr>
+   </tbody>
+  </table>
+ </div>
+
+ <div class="lumi-card" style="margin-top: 14px;">
+  <details class="lumi-fold">
+   <summary><span>Highways and arterials (1017, 312, 770)</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+   <div class="fold-body">
+    <p><strong>Export highways:</strong> <code>I-1017</code> East / North / South / West; <code>I-312</code> North / South / West; <code>Hwy 770</code> East / North / South / West.</p>
+    <p><strong>Chicago 312 arterials &amp; highways (<code>ISLAND_STREETS</code>):</strong> <code>312-H1</code> Lakeshore Drive (southern tie-in <code>-4230, -6160, 25</code>), <code>312-A1</code> Palisade Boulevard (<code>-6120,-6100</code> to <code>-4760,-6100</code>), <code>312-A2</code> Sheriff's Row (<code>-5866.6,-6037.0</code> to <code>-5458.6,-5957.6</code>), <code>312-A3</code> The Causeway (<code>-4760,-5960</code> to <code>-4400,-5800</code>), plus <code>312-A4</code> Midway Avenue, <code>312-A5</code> Winterline Parkway, <code>312-A6</code> Clayworks Boulevard, and <code>312-A7</code> North Shore Avenue.</p>
+    <p><strong>Atlanta 1017 notebook corridors (<code>ISLAND_STREETS</code>):</strong> <code>1017-H1</code> The Connector, <code>1017-H2</code> The Perimeter, <code>1017-H3</code> Westside Run, <code>1017-H4</code> Red Clay Expressway, <code>1017-H5</code> The Inner Loop, <code>1017-A8</code> Sweetwater Avenue, <code>1017-A10</code> The Flyover, <code>1017-A12</code> Strand Boulevard, <code>1017-S1</code> Pecan Street, <code>1017-S2</code> Brickyard Street (plus <code>1017-A1</code> Peachline Road, <code>1017-A2</code> Groveland Avenue, <code>1017-A3</code> Alder Avenue, <code>1017-A4</code> Southline Boulevard, <code>1017-A5</code> Clay Avenue, <code>1017-A6</code> Ridgeview Drive, <code>1017-A7</code> Mill Creek Road, <code>1017-B2</code> Red Clay Track, <code>1017-B3</code> Pumphouse Road, <code>1017-B4</code> Switchyard Lane, and <code>1017-S3</code>–<code>1017-S12</code>).</p>
+   </div>
+  </details>
+  <details class="lumi-fold">
+   <summary><span>The Island Bridge 12 YMAP chunk files (790 pieces)</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+   <div class="fold-body">
+    <p>Connects <code>312-H1</code> Lakeshore Drive <code>(-4230, -6160, 25)</code> to <code>(-1600, -3300, 6)</code> using <code>stt_prop_track_straight_s</code> (10m × 8m, 5% grade: 300m island ramp, ~2,905m deck at z=40, 680m mainland ramp).</p>
+    <ul class="row-list">
+     <li><span><code>island_bridge_m4_m7.ymap.xml</code></span><span class="r-meta">79 pcs</span></li>
+     <li><span><code>island_bridge_m4_m8.ymap.xml</code></span><span class="r-meta">56 pcs</span></li>
+     <li><span><code>island_bridge_m5_m8.ymap.xml</code></span><span class="r-meta">85 pcs</span></li>
+     <li><span><code>island_bridge_m5_m9.ymap.xml</code></span><span class="r-meta">69 pcs</span></li>
+     <li><span><code>island_bridge_m6_m10.ymap.xml</code></span><span class="r-meta">82 pcs</span></li>
+     <li><span><code>island_bridge_m6_m9.ymap.xml</code></span><span class="r-meta">72 pcs</span></li>
+     <li><span><code>island_bridge_m7_m10.ymap.xml</code></span><span class="r-meta">60 pcs</span></li>
+     <li><span><code>island_bridge_m7_m11.ymap.xml</code></span><span class="r-meta">93 pcs</span></li>
+     <li><span><code>island_bridge_m8_m11.ymap.xml</code></span><span class="r-meta">48 pcs</span></li>
+     <li><span><code>island_bridge_m8_m12.ymap.xml</code></span><span class="r-meta">105 pcs</span></li>
+     <li><span><code>island_bridge_m9_m12.ymap.xml</code></span><span class="r-meta">36 pcs</span></li>
+     <li><span><code>island_bridge_m9_m13.ymap.xml</code></span><span class="r-meta">5 pcs</span></li>
+    </ul>
+   </div>
+  </details>
+ </div>
+</section>
+
+<section>
+ <h2>Atlanta 1017 snapshots and streets</h2>
+ <div class="lumi-card">
+  <div class="h2h-entities">
+   <div class="h2h-side"><span class="h2h-name">20:01Z On-Disk File</span><span class="h2h-sub">verification-log-2026-12-14.json</span></div>
+   <div class="h2h-side"><span class="h2h-name">Evening Paste</span><span class="h2h-sub">2026-12-14 evening (gen 01:10:50Z)</span></div>
+  </div>
+  <div class="h2h-rows">
+   <div class="h2h-row">
+    <span class="h2h-label">Total verified</span>
+    <div class="h2h-values">
+     <div class="h2h-col"><span class="h2h-val tnum">200 / 234 rows</span></div>
+     <div class="h2h-col"><span class="h2h-val tnum"><span class="win-dot"></span>241 / 242 total</span></div>
+    </div>
+   </div>
+   <div class="h2h-row">
+    <span class="h2h-label">Streets / Bridges / Alleys</span>
+    <div class="h2h-values">
+     <div class="h2h-col"><span class="h2h-val tnum">117/127 · 1/2 · 82/105</span></div>
+     <div class="h2h-col"><span class="h2h-val tnum"><span class="win-dot"></span>132/132 · 2/2 · 107/108</span></div>
+    </div>
+   </div>
+   <div class="h2h-row">
+    <span class="h2h-label">Total driven / remaining</span>
+    <div class="h2h-values">
+     <div class="h2h-col"><span class="h2h-val tnum">131.13 km (34 unverified)</span></div>
+     <div class="h2h-col"><span class="h2h-val tnum">182.85 km (only Alley behind West End Ave, 42m)</span></div>
+    </div>
+   </div>
+  </div>
+  <p class="meta">An intermediate <code>2026-12-14T21:26:47Z</code> JSON export logs 127/132 streets, 2/2 bridges, and 100/108 alleys (153.34 km), showing <code>10th St</code> and <code>11th St</code> at 0m / 0 drives (unverified) and numbering differences across 5th, 7th, 10th, 11th, 15th, 20th, 25th, and 30th St between pasted snippets.</p>
+ </div>
+
+ <div class="lumi-card" style="margin-top: 12px;">
+  <details class="lumi-fold">
+   <summary><span>Highways, bridges, and streets (numbered &amp; named)</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+   <div class="fold-body">
+    <p><strong>Highways (4):</strong> I-1017 East, I-1017 North, I-1017 South, I-1017 West.</p>
+    <p><strong>Bridges (2):</strong> Grant Park Bridge (1,260m best / 1,451m total / 7 drives, YES), Peachtree Skyway Bridge (13m best / 18m total / 2 drives in 20:01Z; verified in evening paste).</p>
+    <p><strong>Numbered streets:</strong> 1st St through 34th St across the export &amp; JSON snippets — specifically 1st–4th, 6th–9th, 12th–34th in the directory summary; 5th St (245m) and 7th St (118m) verified in the 21:26Z JSON; 10th St (0m, 0 drives) and 11th St (0m, 0 drives) unverified in the 21:26Z JSON; 5th/10th/15th/20th/25th/30th lack numbered alley rows in the 20:01Z alley table.</p>
+    <p><strong>Named streets (16):</strong> Adamsville St, Clairmont St, Doraville St, East Point St, Edgewood St, Hollis St, Jasper St, Johns Creek St, Lindbergh St, Marietta St (103m / 272m / 3 drives), Midtown St, Morrow St, Peachtree Battle St, Primrose St, Sandy Springs St, Summerhill St.</p>
+   </div>
+  </details>
+  <details class="lumi-fold">
+   <summary><span>Avenues, drives, and crescents</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+   <div class="fold-body">
+    <p><strong>Avenues &amp; drives (17):</strong> Crystal Lake Drive (<code>1017-S11</code>), Alpharetta Ave (30m / 3 drives unverified in 21:26Z), Atlantic Station Ave, Briarcliff Ave, Buckhead Ave, Cabbagetown Ave, Cascade Heights Ave, Chattahoochee Ave, East Decatur Ave, Jonesboro Ave, Little Five Points Ave, Magnolia Ave, Quarry Ave, Smyrna Ave (6m / 1 drive unverified in 21:26Z), Stovall Ave, Tucker Ave, West End Ave.</p>
+    <p><strong>Crescents (14):</strong> Adair Park Cres, Ansley Park Cres, Aspen Cres, Avondale Estates Cres, Birdsong Cres, Cotton Row Cres, Dunwoody Cres, Grant Park Cres, Greenbriar Cres, Kirkwood Cres, Lenox Cres, Norcross Cres, Sweet Auburn Cres, Union City Cres.</p>
+   </div>
+  </details>
+  <details class="lumi-fold">
+   <summary><span>Lanes, roads, boulevards, and rows</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+   <div class="fold-body">
+    <p><strong>Lanes (14):</strong> Clarkston Ln, Forest Park Ln, Inman Park Ln, Larch Ln, Lavista Ln, North Druid Ln, Oakland City Ln, Palmetto Ln, Reynoldstown Ln, Roswell Ln, Stone Mountain Ln (149m / 332m / 6 drives), Terrace Ln, Virginia Highland Ln, West Midtown Ln.</p>
+    <p><strong>Roads (17):</strong> Ben Hill Rd, Brookhaven Rd, Cascade Rd, Chamblee Rd, College Park Rd, Crystal Lake Rd, Duluth Rd (17m unverified in 21:26Z), Dunwood Rd, Emory Rd, Fairline Rd, Garden Hills Rd, Mechanicsville Rd, Morningside Rd, Old Fourth Ward Rd, Peachtree East Rd, Red Clay Rd, Riverdale Rd.</p>
+    <p><strong>Boulevards &amp; rows (15):</strong> Bellwood Blvd, Birch Blvd, Capitol View Blvd, Castleberry Hill Blvd, Cheshire Bridge Blvd, East Atlanta Village Blvd, Fairburn Blvd, Hapeville Blvd, Lakewood Blvd, Lilburn Blvd, Perimeter Center Blvd, Piedmont Heights Blvd, Scottdale Blvd, Vinings Blvd, Cotton Row.</p>
+   </div>
+  </details>
+  <details class="lumi-fold">
+   <summary><span>Atlanta 1017 numbered alleys (28 in 20:01Z snapshot)</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+   <div class="fold-body">
+    <ul class="row-list">
+     <li><span>Alley (behind 1st St)</span><span class="r-meta">34m / 70m · 3d · <span class="r-no">no</span></span></li>
+     <li><span>Alley (behind 2nd St)</span><span class="r-meta">166m / 445m · 10d · <span class="r-yes">YES</span></span></li>
+     <li><span>Alley (behind 3rd St)</span><span class="r-meta">71m / 296m · 11d · <span class="r-yes">YES</span></span></li>
+     <li><span>Alley (behind 4th St)</span><span class="r-meta">258m / 358m · 4d · <span class="r-yes">YES</span></span></li>
+     <li><span>Alley (behind 6th St)</span><span class="r-meta">18m / 18m · 1d · <span class="r-no">no</span></span></li>
+     <li><span>Alley (behind 7th St)</span><span class="r-meta">30m / 30m · 1d · <span class="r-no">no</span></span></li>
+     <li><span>Alley (behind 8th St)</span><span class="r-meta">7m / 7m · 1d · <span class="r-no">no</span></span></li>
+     <li><span>Alley (behind 9th St)</span><span class="r-meta">117m / 315m · 7d · <span class="r-yes">YES</span></span></li>
+     <li><span>Alley (behind 11th St)</span><span class="r-meta">148m / 970m · 17d · <span class="r-yes">YES</span></span></li>
+     <li><span>Alley (behind 12th St)</span><span class="r-meta">168m / 689m · 12d · <span class="r-yes">YES</span></span></li>
+     <li><span>Alley (behind 13th St)</span><span class="r-meta">223m / 957m · 14d · <span class="r-yes">YES</span></span></li>
+     <li><span>Alley (behind 14th St)</span><span class="r-meta">29m / 67m · 4d · <span class="r-no">no</span></span></li>
+     <li><span>Alley (behind 16th St)</span><span class="r-meta">89m / 271m · 9d · <span class="r-yes">YES</span></span></li>
+     <li><span>Alley (behind 17th St)</span><span class="r-meta">61m / 140m · 6d · <span class="r-yes">YES</span></span></li>
+     <li><span>Alley (behind 18th St)</span><span class="r-meta">157m / 545m · 13d · <span class="r-yes">YES</span></span></li>
+     <li><span>Alley (behind 19th St)</span><span class="r-meta">164m / 390m · 7d · <span class="r-yes">YES</span></span></li>
+     <li><span>Alley (behind 21st St)</span><span class="r-meta">127m / 717m · 16d · <span class="r-yes">YES</span></span></li>
+     <li><span>Alley (behind 22nd St)</span><span class="r-meta">117m / 363m · 10d · <span class="r-yes">YES</span></span></li>
+     <li><span>Alley (behind 23rd St)</span><span class="r-meta">251m / 361m · 7d · <span class="r-yes">YES</span></span></li>
+     <li><span>Alley (behind 24th St)</span><span class="r-meta">81m / 198m · 9d · <span class="r-yes">YES</span></span></li>
+     <li><span>Alley (behind 26th St)</span><span class="r-meta">143m / 386m · 11d · <span class="r-yes">YES</span></span></li>
+     <li><span>Alley (behind 27th St)</span><span class="r-meta">112m / 327m · 9d · <span class="r-yes">YES</span></span></li>
+     <li><span>Alley (behind 28th St)</span><span class="r-meta">80m / 462m · 16d · <span class="r-yes">YES</span></span></li>
+     <li><span>Alley (behind 29th St)</span><span class="r-meta">162m / 802m · 19d · <span class="r-yes">YES</span></span></li>
+     <li><span>Alley (behind 31st St)</span><span class="r-meta">297m / 765m · 17d · <span class="r-yes">YES</span></span></li>
+     <li><span>Alley (behind 32nd St)</span><span class="r-meta">218m / 724m · 21d · <span class="r-yes">YES</span></span></li>
+     <li><span>Alley (behind 33rd St)</span><span class="r-meta">70m / 381m · 18d · <span class="r-yes">YES</span></span></li>
+     <li><span>Alley (behind 34th St)</span><span class="r-meta">117m / 975m · 21d · <span class="r-yes">YES</span></span></li>
+    </ul>
+   </div>
+  </details>
+  <details class="lumi-fold">
+   <summary><span>Atlanta 1017 named alleys (documented snapshot metrics)</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+   <div class="fold-body">
+    <p class="meta" style="margin-bottom: 8px;">105 alleys in 20:01Z file (82 verified); 108 in evening paste (107 verified, leaving only Alley behind West End Ave at 42m best). Detailed per-alley rows retrieved from notebook (plus Duluth Rd 39m unverified in 21:26Z):</p>
+    <ul class="row-list">
+     <li><span>Alley (behind Duluth Rd)</span><span class="r-meta">39m best (21:26Z) · <span class="r-no">no</span></span></li>
+     <li><span>Alley (behind Palmetto Ln)</span><span class="r-meta">94m / 341m · 7d · <span class="r-yes">YES</span></span></li>
+     <li><span>Alley (behind Peachtree Battle St)</span><span class="r-meta">68m / 331m · 11d · <span class="r-yes">YES</span></span></li>
+     <li><span>Alley (behind Peachtree East Rd)</span><span class="r-meta">153m / 725m · 15d · <span class="r-yes">YES</span></span></li>
+     <li><span>Alley (behind Perimeter Center Blvd)</span><span class="r-meta">11m / 11m · 1d · <span class="r-no">no</span></span></li>
+     <li><span>Alley (behind Primrose St)</span><span class="r-meta">119m / 335m · 7d · <span class="r-yes">YES</span></span></li>
+     <li><span>Alley (behind Quarry Ave)</span><span class="r-meta">238m / 933m · 16d · <span class="r-yes">YES</span></span></li>
+     <li><span>Alley (behind Red Clay Rd)</span><span class="r-meta">34m / 34m · 1d · <span class="r-no">no</span></span></li>
+     <li><span>Alley (behind Reynoldstown Ln)</span><span class="r-meta">118m / 320m · 6d · <span class="r-yes">YES</span></span></li>
+     <li><span>Alley (behind Riverdale Rd)</span><span class="r-meta">76m / 250m · 5d · <span class="r-yes">YES</span></span></li>
+     <li><span>Alley (behind Roswell Ln)</span><span class="r-meta">53m / 223m · 6d · <span class="r-yes">YES</span></span></li>
+     <li><span>Alley (behind Sandy Springs St)</span><span class="r-meta">90m / 253m · 9d · <span class="r-yes">YES</span></span></li>
+     <li><span>Alley (behind Scottdale Blvd)</span><span class="r-meta">105m / 240m · 6d · <span class="r-yes">YES</span></span></li>
+     <li><span>Alley (behind Smyrna Ave)</span><span class="r-meta">5m / 5m · 1d · <span class="r-no">no</span></span></li>
+     <li><span>Alley (behind Stovall Ave)</span><span class="r-meta">55m / 113m · 3d · <span class="r-yes">YES</span></span></li>
+     <li><span>Alley (behind Terrace Ln)</span><span class="r-meta">94m / 302m · 8d · <span class="r-yes">YES</span></span></li>
+     <li><span>Alley (behind Tucker Ave)</span><span class="r-meta">12m / 29m · 3d · <span class="r-no">no</span></span></li>
+     <li><span>Alley (behind Union City Cres)</span><span class="r-meta">132m / 268m · 7d · <span class="r-yes">YES</span></span></li>
+     <li><span>Alley (behind Vinings Blvd)</span><span class="r-meta">236m / 283m · 3d · <span class="r-yes">YES</span></span></li>
+     <li><span>Alley (behind Virginia Highland Ln)</span><span class="r-meta">110m / 240m · 6d · <span class="r-yes">YES</span></span></li>
+     <li><span>Alley (behind West End Ave)</span><span class="r-meta">42m / 161m · 7d · <span class="r-no">no (still unverified)</span></span></li>
+     <li><span>Alley (behind West Midtown Ln)</span><span class="r-meta">27m / 34m · 2d · <span class="r-no">no</span></span></li>
+    </ul>
+   </div>
+  </details>
+ </div>
+</section>
+
+<section>
+ <h2>Chicago 312 road inventory</h2>
+ <p class="meta" style="margin-bottom: 10px;">28 rows on disk in 20:01Z snapshot (25 verified). Three unverified: <strong>Alley (behind Logan Blvd)</strong> 21m, <strong>Logan Blvd</strong> 16m, and <strong>I-312 South</strong> 10m.</p>
+ <div class="lumi-card">
+  <details class="lumi-fold">
+   <summary><span>16 roads, highways, and bridge (14 verified)</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+   <div class="fold-body">
+    <ul class="row-list">
+     <li><span>Bayfront Rd (road)</span><span class="r-meta">160m / 363m · 5d · <span class="r-yes">YES</span></span></li>
+     <li><span>Eastgate Cres (crescent)</span><span class="r-meta">657m / 758m · 3d · <span class="r-yes">YES</span></span></li>
+     <li><span>Englewood Blvd (boulevard)</span><span class="r-meta">230m / 819m · 9d · <span class="r-yes">YES</span></span></li>
+     <li><span>Foundry Flats Ave (avenue)</span><span class="r-meta">437m / 711m · 7d · <span class="r-yes">YES</span></span></li>
+     <li><span>Grande P Rd (road)</span><span class="r-meta">428m / 797m · 5d · <span class="r-yes">YES</span></span></li>
+     <li><span>Great Lakes Bridge (bridge)</span><span class="r-meta">2,778m / 2,933m · 4d · <span class="r-yes">YES</span></span></li>
+     <li><span>Harrow Heights St (street)</span><span class="r-meta">486m / 492m · 2d · <span class="r-yes">YES</span></span></li>
+     <li><span>I-312 North (highway)</span><span class="r-meta">208m / 415m · 4d · <span class="r-yes">YES</span></span></li>
+     <li><span>I-312 South (highway)</span><span class="r-meta">10m / 10m · 1d · <span class="r-no">no</span></span></li>
+     <li><span>I-312 West (highway)</span><span class="r-meta">456m / 1,767m · 8d · <span class="r-yes">YES</span></span></li>
+     <li><span>Lighthouse Point Ln (lane)</span><span class="r-meta">684m / 1,261m · 5d · <span class="r-yes">YES</span></span></li>
+     <li><span>Logan Blvd (boulevard)</span><span class="r-meta">16m / 16m · 1d · <span class="r-no">no</span></span></li>
+     <li><span>Pilsen Ave (avenue)</span><span class="r-meta">152m / 267m · 5d · <span class="r-yes">YES</span></span></li>
+     <li><span>Rogers Park Rd (road)</span><span class="r-meta">67m / 67m · 1d · <span class="r-yes">YES</span></span></li>
+     <li><span>Saltwater Strand Blvd (boulevard)</span><span class="r-meta">320m / 1,254m · 10d · <span class="r-yes">YES</span></span></li>
+     <li><span>Uptown Ave (avenue)</span><span class="r-meta">121m / 144m · 2d · <span class="r-yes">YES</span></span></li>
+    </ul>
+   </div>
+  </details>
+  <details class="lumi-fold">
+   <summary><span>12 alleys (11 verified)</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+   <div class="fold-body">
+    <ul class="row-list">
+     <li><span>Alley (behind Bayfront Rd)</span><span class="r-meta">214m / 246m · 2d · <span class="r-yes">YES</span></span></li>
+     <li><span>Alley (behind Eastgate Cres)</span><span class="r-meta">225m / 350m · 5d · <span class="r-yes">YES</span></span></li>
+     <li><span>Alley (behind Englewood Blvd)</span><span class="r-meta">458m / 1,133m · 8d · <span class="r-yes">YES</span></span></li>
+     <li><span>Alley (behind Foundry Flats Ave)</span><span class="r-meta">316m / 436m · 6d · <span class="r-yes">YES</span></span></li>
+     <li><span>Alley (behind Grande P Rd)</span><span class="r-meta">370m / 450m · 4d · <span class="r-yes">YES</span></span></li>
+     <li><span>Alley (behind Harrow Heights St)</span><span class="r-meta">193m / 198m · 2d · <span class="r-yes">YES</span></span></li>
+     <li><span>Alley (behind Lighthouse Point Ln)</span><span class="r-meta">191m / 232m · 3d · <span class="r-yes">YES</span></span></li>
+     <li><span>Alley (behind Logan Blvd)</span><span class="r-meta">21m / 21m · 1d · <span class="r-no">no</span></span></li>
+     <li><span>Alley (behind Pilsen Ave)</span><span class="r-meta">63m / 145m · 4d · <span class="r-yes">YES</span></span></li>
+     <li><span>Alley (behind Rogers Park Rd)</span><span class="r-meta">165m / 222m · 3d · <span class="r-yes">YES</span></span></li>
+     <li><span>Alley (behind Saltwater Strand Blvd)</span><span class="r-meta">427m / 498m · 5d · <span class="r-yes">YES</span></span></li>
+     <li><span>Alley (behind Uptown Ave)</span><span class="r-meta">61m / 162m · 5d · <span class="r-yes">YES</span></span></li>
+    </ul>
+   </div>
+  </details>
+ </div>
+</section>
+
+<section>
+ <h2>Mount Fuugee and GeePee 770</h2>
+ <p class="meta" style="margin-bottom: 10px;">28 rows on disk in 20:01Z snapshot (25 verified). Three unverified: <strong>Alley (behind Copper Hills Rd)</strong> 16m, <strong>Copper Hills Rd</strong> 13m, and <strong>Hwy 770 East</strong> 16m.</p>
+ <div class="lumi-card">
+  <details class="lumi-fold">
+   <summary><span>16 non-alley roads and highways (14 verified)</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+   <div class="fold-body">
+    <ul class="row-list">
+     <li><span>Beaver Creek Ln (lane)</span><span class="r-meta">389m / 846m · 8d · <span class="r-yes">YES</span></span></li>
+     <li><span>Copper Hills Rd (road)</span><span class="r-meta">13m / 13m · 1d · <span class="r-no">no</span></span></li>
+     <li><span>Elk Meadow Rd (road)</span><span class="r-meta">519m / 566m · 3d · <span class="r-yes">YES</span></span></li>
+     <li><span>GeePee Flats Rd (road)</span><span class="r-meta">623m / 660m · 3d · <span class="r-yes">YES</span></span></li>
+     <li><span>Hollow Creek Lumber Yard Cres (crescent)</span><span class="r-meta">119m / 282m · 5d · <span class="r-yes">YES</span></span></li>
+     <li><span>Hunting Grounds Rd (road)</span><span class="r-meta">587m / 1,116m · 8d · <span class="r-yes">YES</span></span></li>
+     <li><span>Hwy 770 East (highway)</span><span class="r-meta">16m / 16m · 1d · <span class="r-no">no</span></span></li>
+     <li><span>Hwy 770 North (highway)</span><span class="r-meta">893m / 1,754m · 8d · <span class="r-yes">YES</span></span></li>
+     <li><span>Hwy 770 South (highway)</span><span class="r-meta">927m / 1,256m · 8d · <span class="r-yes">YES</span></span></li>
+     <li><span>Hwy 770 West (highway)</span><span class="r-meta">351m / 514m · 4d · <span class="r-yes">YES</span></span></li>
+     <li><span>Moose Run Rd (road)</span><span class="r-meta">613m / 1,753m · 8d · <span class="r-yes">YES</span></span></li>
+     <li><span>Pine Hollow Ave (avenue)</span><span class="r-meta">239m / 409m · 7d · <span class="r-yes">YES</span></span></li>
+     <li><span>Summit Rd (road)</span><span class="r-meta">913m / 1,139m · 8d · <span class="r-yes">YES</span></span></li>
+     <li><span>Sundown Beach Blvd (boulevard)</span><span class="r-meta">541m / 1,184m · 8d · <span class="r-yes">YES</span></span></li>
+     <li><span>Tamarack Ln (lane)</span><span class="r-meta">277m / 277m · 1d · <span class="r-yes">YES</span></span></li>
+     <li><span>The West Woods St (street)</span><span class="r-meta">603m / 890m · 6d · <span class="r-yes">YES</span></span></li>
+    </ul>
+   </div>
+  </details>
+  <details class="lumi-fold">
+   <summary><span>12 alleys (11 verified)</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+   <div class="fold-body">
+    <ul class="row-list">
+     <li><span>Alley (behind Beaver Creek Ln)</span><span class="r-meta">99m / 286m · 6d · <span class="r-yes">YES</span></span></li>
+     <li><span>Alley (behind Copper Hills Rd)</span><span class="r-meta">16m / 16m · 1d · <span class="r-no">no</span></span></li>
+     <li><span>Alley (behind Elk Meadow Rd)</span><span class="r-meta">96m / 108m · 2d · <span class="r-yes">YES</span></span></li>
+     <li><span>Alley (behind GeePee Flats Rd)</span><span class="r-meta">573m / 931m · 3d · <span class="r-yes">YES</span></span></li>
+     <li><span>Alley (behind Hollow Creek Lumber Yard Cres)</span><span class="r-meta">157m / 466m · 7d · <span class="r-yes">YES</span></span></li>
+     <li><span>Alley (behind Hunting Grounds Rd)</span><span class="r-meta">171m / 316m · 7d · <span class="r-yes">YES</span></span></li>
+     <li><span>Alley (behind Moose Run Rd)</span><span class="r-meta">239m / 356m · 5d · <span class="r-yes">YES</span></span></li>
+     <li><span>Alley (behind Pine Hollow Ave)</span><span class="r-meta">288m / 622m · 8d · <span class="r-yes">YES</span></span></li>
+     <li><span>Alley (behind Summit Rd)</span><span class="r-meta">327m / 551m · 9d · <span class="r-yes">YES</span></span></li>
+     <li><span>Alley (behind Sundown Beach Blvd)</span><span class="r-meta">168m / 428m · 4d · <span class="r-yes">YES</span></span></li>
+     <li><span>Alley (behind Tamarack Ln)</span><span class="r-meta">119m / 119m · 1d · <span class="r-yes">YES</span></span></li>
+     <li><span>Alley (behind The West Woods St)</span><span class="r-meta">272m / 563m · 8d · <span class="r-yes">YES</span></span></li>
+    </ul>
+   </div>
+  </details>
+  <details class="lumi-fold">
+   <summary><span>ISLAND_STREETS additions, backroads, and POIs</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+   <div class="fold-body">
+    <p><strong>ISLAND_STREETS entries:</strong> <code>770-S18</code> Acorn Avenue, <code>770-S19</code> Thistle Avenue, <code>770-S20</code> Timberline Road; also <code>770-S12</code> Container Road, <code>770-S13</code> Hollow Street, <code>770-S14</code> Fern Street, <code>770-S15</code> Moss Street, <code>770-S16</code> Bramble Street, <code>770-S17</code> Pine Hollow Road.</p>
+    <p><strong>Backroads (2D, no z):</strong> <code>770-B1</code> Silo Track, <code>770-B2</code> Dust Road, <code>770-B3</code> Old Mill Track, <code>770-B4</code> Creekbed Lane, <code>770-B5</code> Hollow Road, <code>770-B6</code> Fence Line Track.</p>
+    <p><strong>Mount POIs &amp; spawn:</strong> <strong>Freight Way &amp; Container Rd</strong> <code>(-4696, -6500, 32)</code>; West Woods Hunting Grounds <code>(-7580, -6350, 48, r=300)</code>; Antler Lodge <code>(-7510, -6284, 38.1)</code>; spawn HODL St / Central Flats <code>(-6428, -6510, 35)</code>.</p>
+   </div>
+  </details>
+ </div>
+</section>
+
+<section>
+ <h2>CalgaryWorld NW streets and pathways</h2>
+ <div class="pan-container">
+  <table>
+   <thead>
+    <tr><th>Name</th><th>Kind</th><th>Lon / lat polyline</th></tr>
+   </thead>
+   <tbody>
+    <tr><td>Hunterwood Rd NW</td><td>Road</td><td class="num">(-114.069, 51.124) → (-114.069, 51.116)</td></tr>
+    <tr><td>Thornaby Way NW</td><td>Way</td><td class="num">(-114.070, 51.106) → (-114.074, 51.101)</td></tr>
+    <tr><td>64 Ave NW</td><td>Avenue</td><td class="num">(-114.094, 51.109) → (-114.078, 51.110) → (-114.063, 51.110)</td></tr>
+    <tr><td>68 Ave NW</td><td>Avenue</td><td class="num">(-114.077, 51.114) → (-114.063, 51.114)</td></tr>
+    <tr><td>71 Ave NW</td><td>Avenue</td><td class="num">(-114.074, 51.119) → (-114.063, 51.119)</td></tr>
+    <tr><td>72 Ave NW</td><td>Avenue</td><td class="num">(-114.086, 51.122) → (-114.078, 51.123)</td></tr>
+    <tr><td>8 St NW</td><td>Street</td><td class="num">(-114.075, 51.124) → (-114.075, 51.114)</td></tr>
+    <tr><td>Thorneycroft Dr NW</td><td>Drive</td><td class="num">(-114.086, 51.103) → (-114.076, 51.102) → (-114.068, 51.101)</td></tr>
+    <tr><td>Tipton Rd NW</td><td>Road</td><td class="num">(-114.079, 51.102) → (-114.081, 51.097)</td></tr>
+    <tr><td>Tipton Pl NW</td><td>Place</td><td class="num">(-114.080, 51.100) → (-114.082, 51.099) → (-114.083, 51.0995)</td></tr>
+    <tr><td>Bow River Regional Pathway</td><td>Pathway</td><td>Offset (+0.003 lon, +0.002 lat) along <code>bow_river</code></td></tr>
+    <tr><td>Elbow River Pathway</td><td>Pathway</td><td>Offset (+0.002 lon, -0.002 lat) along <code>elbow_river</code></td></tr>
+    <tr><td>Nose Hill Perimeter Trail</td><td>Pathway</td><td class="num">6-pt closed loop (-114.135, 51.112) to (-114.088, 51.105)</td></tr>
+   </tbody>
+  </table>
+ </div>
+</section>
+
+<section>
+ <h2>Highfield Park Drive layout (Dartmouth)</h2>
+ <div class="item">
+  <span class="tag tag--warn">Procedural layout · no named alleys</span>
+  <h3>Highfield Park Drive &amp; 1–250 block grid</h3>
+  <p>Modeled for Dartmouth, NS, Canada (near <code>44.687°N, 63.589°W</code>) as a 25 × 10 grid (Block 1 SW corner stepping east then north to Block 250 NE, worn row every 3rd block). <strong>Highfield Park Drive</strong> runs along the mid-grid seam with its start set as the lowest elevation point, paired with procedural <code>Alley (behind Highfield Park Drive · Blocks ...)</code> segments for separate 50m+ verification.</p>
+  <p class="meta">No named alleys are confirmed in available municipal records for Highfield Park / Harbourview / Albro Lake. A separate 10 × 10 CSS mockup (<code>highfield-park.css</code>, blocks 1–100) places the Drive between rows 41–50 and 51–60, but neither Highfield Park nor Highfield Park Drive appears in the 1017 road export.</p>
+ </div>
+</section>
+
+<section>
+ <h2>Labels visible on GTA56.jpg map</h2>
+ <div class="dual">
+  <div>
+   <span class="tag">Places &amp; corridors</span>
+   <p><strong>Districts / cities:</strong> Chicago 312, The Knot, ReePee, GeePee 770, Atlanta, Winterline Park.</p>
+   <p><strong>Roads:</strong> Lakeshore Drive, Backroads Highway, The Connector, Back Connector, Red Clay / Red Clay Drive.</p>
+  </div>
+  <div>
+   <span class="tag tag--warn">Legend &amp; visual quirks</span>
+   <p><strong>Legend markers:</strong> <code>312-H1</code> (Highway), <code>770-H1</code> (Arterial), <code>1017-715-H1</code> (Backroad), plus Street and Winterline Park.</p>
+   <p><strong>Spelling quirks:</strong> "Fourtune" in title, "ReePee" for GeePee, "Backroeds" / "Backroads Highw", and "Backroads HighwayP1" in legend.</p>
+  </div>
+ </div>
+</section>
+
+<section>
+ <h2>Verification rules and data gaps</h2>
+ <div class="callout callout--warn" style="margin-bottom: 12px;">
+  <div class="callout-title">Core verification rule</div>
+  <div><code>ENTER</code> triggers on arrival; <code>VERIFIED</code> requires <strong>50m+</strong> in one single drive (<code>bestDistanceM &gt;= 50</code>). Alleys behind streets are counted and verified separately; named bridges count as verifiable roads.</div>
+ </div>
+ <ul class="check">
+  <li>
+   <span class="check-box" aria-hidden="true"></span>
+   <div class="check-main">
+    <span class="check-title">Snapshot drift across 2026-12-14 exports</span>
+    <span class="check-sub">On-disk 20:01Z file (200/234 Atlanta, 131.13 km) predates the 21:26Z JSON (153.34 km) and the evening paste (241/242 Atlanta, 182.85 km); conflicting snapshots remain unmerged.</span>
+   </div>
+  </li>
+  <li>
+   <span class="check-box" aria-hidden="true"></span>
+   <div class="check-main">
+    <span class="check-title">Missing 2D points and elevation (z)</span>
+    <span class="check-sub">Many export roads lack full <code>pts</code> arrays or <code>z</code> values (including <code>1017-A11</code> Channel Bridge and <code>770-B1</code>–<code>B6</code> backroads).</span>
+   </div>
+  </li>
+  <li>
+   <span class="check-box" aria-hidden="true"></span>
+   <div class="check-main">
+    <span class="check-title">Unverified Island Bridge landing and bounds</span>
+    <span class="check-sub"><code>The Island Bridge</code> mainland endpoint <code>(-1600, -3300, 6)</code> has <code>toVerified: false</code> and runs north past <code>ISLAND_STREETS.bounds.maxY = -5340</code>.</span>
+   </div>
+  </li>
+  <li>
+   <span class="check-box" aria-hidden="true"></span>
+   <div class="check-main">
+    <span class="check-title">Disk row counts vs. expected totals</span>
+    <span class="check-sub">Chicago 312 and Mount 770 each contain 28 rows on disk (versus 35/28 expected totals noted in the notebook export).</span>
+   </div>
+  </li>
+ </ul>
+</section>
+
+<section>
+ <h2>Sources</h2>
+ <ol class="sources">
+  <li>My notebook — <em>Calgary GTA Scaffold</em> (2026-12-14 map export, 20:01Z on-disk snapshot, 21:26Z JSON export, evening paste, CalgaryWorld Lua polylines, Highfield Park layouts).</li>
+  <li>My notebook — <em>Dartmouth Street Directory</em> (alley-by-alley breakdown, CalgaryWorld NW table, Dartmouth municipal alley check).</li>
+  <li>My notebook — <em>@coding-partner</em> (<code>ISLAND_STREETS</code> Lua data, FiveM Island Bridge manifest &amp; 12 YMAP files).</li>
+  <li>Attached image — <em>GTA56.jpg</em> ("Tanner and Hayden's Fourtune - World Map").</li>
+  <li>Attached file — <em>vehicles.ts</em> (2-line TypeScript stub inspected on disk).</li>
+ </ol>
+</section>
+
+</main>
+</body>
+</html>
+```
