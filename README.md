@@ -40,3 +40,8 @@ The island (map, terrain, roads, bridges, buildings, street list) now lives in i
 [fourtune-island](https://github.com/Tgood91/fourtune-island). Clone it next to this one;
 `tools/deploy-to-server.js` installs its resources, and `tools/sync-from-island.js` keeps the two in step
 (see `docs/RESOURCES.md`).
+
+## Play it in a browser
+
+`npm run web` starts the standalone web platform: the same game core, a 3D browser client and no FiveM.
+See `platform-web/README.md`.
