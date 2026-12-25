@@ -9,7 +9,8 @@ adapter files, and the rules stay the same.
 With npm (Node 20 or newer, nothing to install — `npm ci` just checks the lockfile):
 
 ```
-npm test                       # every check: the game core and the knowledge base tool
+npm test                       # every check: the game core, the knowledge base tool and the web platform
+npm run web                    # play it in a browser, no FiveM: platform-web/README.md
 npm run kb -- search <words>   # find where anything is written down: docs, notes, lessons, code
 npm run kb -- list             # every note, doc, lesson and resource, by area
 npm run kb -- show TUNING      # print one entry (part of its path is enough)
