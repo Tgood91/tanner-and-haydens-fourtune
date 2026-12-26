@@ -25,10 +25,14 @@
     "crew/",
     "world-map/",
     "tools/atlas-template.html",
-    "js-snippets/elevation-data.json"
+    "js-snippets/elevation-data.json",
+    "platform-web/*.js",
+    "platform-web/public/",
+    "platform-web/README.md"
   ],
   "scripts": {
-    "test": "node --test js-snippets/game.test.js tools/kb.test.js",
+    "test": "node --test js-snippets/game.test.js tools/kb.test.js platform-web/web.test.js",
+    "web": "node platform-web/server.js",
     "kb": "node tools/kb.js",
     "lessons": "node js-snippets/01-lessons.js",
     "demo": "node js-snippets/02-demo.js",
